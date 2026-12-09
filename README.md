@@ -7,6 +7,12 @@
 
 Export live Highcharts charts to `.xlsx` workbooks that contain a **native, editable Excel chart** linked to worksheet cells.
 
+## See it in action
+
+▶ **[Watch the demo video](docs/media/promo.mp4)** (78 s, with sound): a styled Highcharts chart (gradient columns, a line on a second axis, a dashed target, custom fonts) exported to a native, editable Excel chart that keeps its look.
+
+📊 **[Download the workbook from the video](docs/media/recurring-revenue.xlsx)** (`recurring-revenue.xlsx`): exported by this library from that chart. Open it, change a value on the `Data` sheet, and the chart redraws. The Excel side of the video is a LibreOffice render of this file.
+
 ## Overview
 
 `highcharts-editable-excel` reads a rendered Highcharts chart (or a plain Highcharts options object), writes its data to a worksheet and builds a real Excel chart whose series reference those cells. It is not a picture of your chart: you can change a value in Excel and the chart redraws. You can also change the chart type, colors, titles and axes with Excel's own tools.
