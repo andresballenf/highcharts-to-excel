@@ -7,7 +7,9 @@
  * - `./augment`: a no-op runtime module (ESM and CJS) whose declarations add
  *   `exporting.editableExcel` to `Highcharts.Options` (typechecked against a real Highcharts);
  * - declarations exist and compile in a consumer, Highcharts is not bundled, and publint +
- *   are-the-types-wrong report no errors on the tarball.
+ *   are-the-types-wrong report no errors on the tarball;
+ * - `./chartjs` in a Chart.js-only project (tarball + chart.js): npm does not install Highcharts
+ *   (optional peer), and the entry loads, exports a workbook (ESM and CJS) and typechecks.
  *
  * Builds first unless `--no-build` is passed AND dist/ already exists (CI builds in an earlier step).
  */
@@ -50,10 +52,12 @@ const missingInternals = EXPERIMENTAL_ONLY.filter((k) => !EXPECTED_INTERNALS.inc
 if (missingInternals.length) throw new Error(`src/internals.ts does not export: ${missingInternals.join(', ')}`);
 const leaked = EXPERIMENTAL_ONLY.filter((k) => EXPECTED_EXPORTS.includes(k));
 if (leaked.length) throw new Error(`src/index.ts must not export experimental names: ${leaked.join(', ')}`);
-// Same version as the devDependency, so the augmentation is checked against the Highcharts we test.
-const HIGHCHARTS_VERSION = (
+// Same versions as the devDependencies, so the consumers are checked against what we test.
+const DEV_DEPENDENCIES = (
   JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> }
-).devDependencies.highcharts;
+).devDependencies;
+const HIGHCHARTS_VERSION = DEV_DEPENDENCIES.highcharts;
+const CHARTJS_VERSION = DEV_DEPENDENCIES['chart.js'];
 
 const noBuild = process.argv.includes('--no-build');
 const ENTRIES = ['index', 'internals', 'augment', 'chartjs'];
@@ -201,6 +205,48 @@ export default o;`,
   }
   if (!negativeFailed) throw new Error('negative control: editableExcel typechecked without the augmentation');
   console.log('declarations ok (., ./internals, ./augment augments Highcharts.Options)');
+
+  // Chart.js-only consumer: installing the tarball next to chart.js must not pull in Highcharts
+  // (optional peer), and ./chartjs must load, export a workbook and typecheck without it.
+  const cjsApp = join(work, 'chartjs-app');
+  run(`mkdir -p "${cjsApp}"`);
+  writeFileSync(
+    join(cjsApp, 'package.json'),
+    JSON.stringify({ name: 'pack-check-chartjs-app', private: true, type: 'module' }),
+  );
+  run(`npm install --no-audit --no-fund --silent "${tgz}" "chart.js@${CHARTJS_VERSION}"`, cjsApp);
+  if (existsSync(join(cjsApp, 'node_modules', 'highcharts')))
+    throw new Error('Chart.js-only install pulled in highcharts: the highcharts peer must be optional');
+  const chartJsConfig = `{ type: 'bar', data: { labels: ['Q1', 'Q2', 'Q3'], datasets: [
+    { label: 'Revenue', data: [10, 20, 15] }, { type: 'line', label: 'Margin', data: [3, 5, 4] } ] } }`;
+  const chartJsCheck = (label: string) => `exportChartJsToXlsx(${chartJsConfig}, { filename: 'c.xlsx' }).then((r) => {
+  if (!(r.bytes instanceof Uint8Array) || r.bytes[0] !== 0x50 || r.bytes[1] !== 0x4b) { console.error('${label}: not an xlsx'); process.exit(1); }
+  console.log('${label} ok (./chartjs without highcharts, ' + r.bytes.length + ' bytes)');
+});`;
+  writeFileSync(
+    join(cjsApp, 'check.mjs'),
+    `import { exportChartJsToXlsx } from 'highcharts-editable-excel/chartjs';\n${chartJsCheck('esm')}`,
+  );
+  writeFileSync(
+    join(cjsApp, 'check.cjs'),
+    `const { exportChartJsToXlsx } = require('highcharts-editable-excel/chartjs');\n${chartJsCheck('cjs')}`,
+  );
+  console.log(run('node check.mjs', cjsApp).trim());
+  console.log(run('node check.cjs', cjsApp).trim());
+  writeFileSync(
+    join(cjsApp, 'types-check.ts'),
+    `import { exportChartJsToXlsx } from 'highcharts-editable-excel/chartjs';
+import type { ExportResult } from 'highcharts-editable-excel';
+export const f = (c: unknown): Promise<ExportResult> => exportChartJsToXlsx(c, { filename: 'c.xlsx' });`,
+  );
+  writeFileSync(join(cjsApp, 'tsconfig.json'), tsconfig(['types-check.ts'], 'Bundler', 'ESNext'));
+  try {
+    run(`node "${join(root, 'node_modules', 'typescript', 'bin', 'tsc')}" -p tsconfig.json`, cjsApp);
+  } catch (error) {
+    const e = error as { stdout?: string; stderr?: string };
+    throw new Error(`Chart.js-only consumer typecheck failed:\n${e.stdout ?? ''}${e.stderr ?? ''}`);
+  }
+  console.log('chart.js-only install ok (no highcharts installed, ./chartjs typechecks with skipLibCheck: false)');
   console.log(`pack-check passed (${tarball})`);
 } finally {
   rmSync(work, { recursive: true, force: true });
