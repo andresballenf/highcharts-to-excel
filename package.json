@@ -1,7 +1,7 @@
 {
   "name": "highcharts-editable-excel",
   "version": "0.2.0",
-  "description": "Export Highcharts charts to XLSX workbooks containing native, editable Excel charts linked to worksheet data.",
+  "description": "Export Highcharts and Chart.js charts to .xlsx workbooks with native, editable Excel charts linked to worksheet data",
   "license": "MIT",
   "author": {
     "name": "Andrés Ballén",
@@ -79,7 +79,11 @@
     "editable",
     "chart.js",
     "spreadsheet",
-    "drawingml"
+    "drawingml",
+    "chartjs",
+    "excel-chart",
+    "export-to-excel",
+    "excel-export"
   ],
   "repository": {
     "type": "git",

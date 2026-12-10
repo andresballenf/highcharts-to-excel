@@ -99,4 +99,4 @@ The Open XML SDK is the closest automated check to Excel's own parser, but it is
 - The file opens with no "We found a problem with some content" prompt, and no chart is dropped.
 - The chart looks right: colors, fonts and per-paragraph title fonts, label placement, axis crossing, log and date axes, gap/overlap, hole size.
 - The chart is editable: Select Data shows the Data sheet ranges, editing a cell redraws the chart, the series names come from cells.
-- Number formats, hidden-sheet behaviour and the Meta sheet read as intended.
+- Number formats and hidden-sheet behaviour read as intended.

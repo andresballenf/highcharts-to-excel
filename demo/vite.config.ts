@@ -6,6 +6,8 @@ const fromHere = (p: string): string => fileURLToPath(new URL(p, import.meta.url
 
 export default defineConfig({
   root: here,
+  // Public base path. '/' locally and in e2e; the GitHub Pages workflow sets DEMO_BASE=/highcharts-to-excel/.
+  base: process.env.DEMO_BASE ?? '/',
   resolve: {
     // The demo runs against the library SOURCE, not dist/ — edits in src/ hot-reload here.
     alias: { 'highcharts-editable-excel': fromHere('../src/index.ts') },

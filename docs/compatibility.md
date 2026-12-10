@@ -13,7 +13,7 @@ Severity defaults: `blocking` is `error`, `approximated` and `unsupported` are `
 
 Versioning: diagnostic codes are append-only (a minor version can add codes; renaming or removing one is a major change). The tables below describe the current output (sheet names, cell layout, chart XML), which is documented but not covered by semver. See [Stability and versioning](../README.md#stability-and-versioning).
 
-Tested with Highcharts 12.6.2 and 13.1.1 in Node 22 + jsdom, Chromium (Playwright) and LibreOffice (smoke render). **Not verified in Microsoft Excel.** See [manual-qa.md](manual-qa.md).
+Tested with Highcharts 11.4.9, 12.6.2 and 13.1.1 in Node 22 + jsdom, Chromium (Playwright) and LibreOffice (smoke render). **Not verified in Microsoft Excel.** See [manual-qa.md](manual-qa.md).
 
 ## Chart types
 
