@@ -15,5 +15,9 @@
   "devDependencies": {
     "typescript": "^5.9.3",
     "vite": "^6.4.6"
+  },
+  "stackblitz": {
+    "installDependencies": true,
+    "startCommand": "npm run dev"
   }
 }

@@ -13,6 +13,7 @@ tests/unit/_audit_*/
 tools/ooxml-validator/bin/
 tools/ooxml-validator/obj/
 .claude/launch.json
+.claude/worktrees/
 .env
 .env.*
 # Local only: the Remotion project behind docs/media/promo.mp4

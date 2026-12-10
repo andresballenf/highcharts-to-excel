@@ -1,7 +1,8 @@
 name: Demo (GitHub Pages)
 
 # Builds the Vite demo (demo/) against the library source and publishes it to
-# https://andresballenf.github.io/highcharts-to-excel/. Pages must be enabled in the repo settings
+# https://andresballenf.github.io/highcharts-to-excel/, with the runnable examples
+# (examples/stackblitz/*) under /examples/highcharts/ and /examples/chartjs/. Pages must be enabled in the repo settings
 # (Source: GitHub Actions); this workflow does not enable it.
 
 on:
@@ -9,6 +10,7 @@ on:
     branches: [main]
     paths:
       - 'demo/**'
+      - 'examples/stackblitz/**'
       - 'src/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -39,6 +41,17 @@ jobs:
       - run: pnpm demo:build
         env:
           DEMO_BASE: /highcharts-to-excel/
+      # The runnable examples are standalone projects on the published package, so they are
+      # installed with npm (not the pnpm workspace) and built into sub-paths of the demo site.
+      - name: Build the runnable examples
+        run: |
+          for name in highcharts chartjs; do
+            (
+              cd "examples/stackblitz/$name"
+              npm install --no-audit --no-fund
+              npx vite build --base "/highcharts-to-excel/examples/$name/" --outDir "$GITHUB_WORKSPACE/dist-demo/examples/$name" --emptyOutDir
+            )
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-demo

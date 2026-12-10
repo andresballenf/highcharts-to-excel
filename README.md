@@ -7,7 +7,7 @@
 
 Export live Highcharts and Chart.js 4 charts to `.xlsx` workbooks that contain a **native, editable Excel chart** linked to worksheet cells.
 
-**[Live demo](https://andresballenf.github.io/highcharts-to-excel/)** · Open in StackBlitz: **[Highcharts](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/highcharts)** · **[Chart.js](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/chartjs)**
+**[Live demo](https://andresballenf.github.io/highcharts-to-excel/)** · Runnable examples: **[Highcharts](https://andresballenf.github.io/highcharts-to-excel/examples/highcharts/)** ([edit in StackBlitz](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/highcharts?file=src%2Fmain.ts)) · **[Chart.js](https://andresballenf.github.io/highcharts-to-excel/examples/chartjs/)** ([edit in StackBlitz](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/chartjs?file=src%2Fmain.ts))
 
 ## See it in action
 
@@ -844,7 +844,7 @@ pnpm release       # pnpm check, then changeset publish (publishes to npm and ta
 - **Benchmark.** `tests/integration/bench.test.ts` only runs when `BENCH=1` (`pnpm bench` sets it).
 - **Publishing.** Releases use [Changesets](https://github.com/changesets/changesets) (`.changeset/config.json`: public access, base branch `main`). Every pull request that changes the package adds a changeset with `pnpm changeset`; `pnpm run version` turns the pending changesets into the version bump and the `CHANGELOG.md` section, and `pnpm release` runs `pnpm check` and `changeset publish`. `prepublishOnly` runs `pnpm check && pnpm pack-check`. `.github/workflows/release.yml` runs on every push to `main`: while changesets are pending it opens or refreshes a `chore: release` pull request, and merging that pull request publishes to npm through trusted publishing (OIDC, no token stored in the repository) and creates the tag and the GitHub release. `publishConfig` sets public access and provenance. See [CHANGELOG.md](CHANGELOG.md).
 - **CI** (`.github/workflows/ci.yml`) runs on Node 22 and 24: typecheck, build, examples typecheck, demo build, coverage with thresholds and `REQUIRE_RENDER=1`, the visual regression (uploading `tests/output/visual/**` on failure), e2e and pack-check; a separate `openxml-validate` job generates the workbooks and runs the Open XML SDK validator, and uploads the generated workbooks, renders and e2e output.
-- **Demo on GitHub Pages** (`.github/workflows/pages.yml`) builds the demo on pushes to `main` that touch `demo/`, `src/` or the dependencies, with `DEMO_BASE=/highcharts-to-excel/` (the Vite `base`; unset, it is `/`), and deploys `dist-demo/` to the live demo URL.
+- **Demo on GitHub Pages** (`.github/workflows/pages.yml`) builds the demo on pushes to `main` that touch `demo/`, `examples/stackblitz/`, `src/` or the dependencies, with `DEMO_BASE=/highcharts-to-excel/` (the Vite `base`; unset, it is `/`), builds the two `examples/stackblitz/` projects from npm into `dist-demo/examples/<name>/`, and deploys `dist-demo/` to the live demo URL.
 - `.npmrc` sets `engine-strict=true`, so installs fail on Node < 22.
 
 Repository layout:
