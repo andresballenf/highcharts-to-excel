@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+### Patch Changes
+
+- 0e25603: README: the runnable example links now open live versions of the Highcharts and Chart.js examples on GitHub Pages, with StackBlitz as the "edit" link.
+- 1d256e9: `highcharts` is now an optional peer dependency, like `chart.js`. A Chart.js-only project (`npm install highcharts-editable-excel chart.js`) no longer gets Highcharts installed by npm or pnpm. The library imports neither library at runtime, and the `/chartjs` entry and its type declarations work without Highcharts. If you export Highcharts charts, install `highcharts` (>= 11) yourself: package managers no longer add it or warn when it is missing.
+
 ## 0.2.1
 
 ### Patch Changes
