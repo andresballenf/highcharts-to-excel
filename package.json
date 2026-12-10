@@ -134,7 +134,7 @@
       "optional": true
     },
     "highcharts": {
-      "optional": false
+      "optional": true
     }
   },
   "devDependencies": {

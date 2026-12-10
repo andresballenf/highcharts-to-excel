@@ -9,6 +9,13 @@ Chart.js is an optional peer dependency. The adapter never imports `chart.js`: i
 chart (or a configuration object) through its public shape, so it works with `chart.js/auto` and
 with tree-shaken registrations alike.
 
+`highcharts` is an optional peer dependency too, needed only for the Highcharts API. A Chart.js-only
+project installs just the package and `chart.js` (`npm install highcharts-editable-excel chart.js`);
+npm and pnpm do not add Highcharts. The library imports neither `highcharts` nor `chart.js` at
+runtime, and the `/chartjs` type declarations do not reference Highcharts types, so a TypeScript
+project typechecks without Highcharts installed (with `skipLibCheck` on or off). Do not import
+`highcharts-editable-excel/augment` in such a project: it augments the `highcharts` module.
+
 ## Usage
 
 ```ts

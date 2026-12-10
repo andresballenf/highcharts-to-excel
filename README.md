@@ -41,7 +41,10 @@ npm install highcharts-editable-excel
 yarn add highcharts-editable-excel
 ```
 
-- Peer dependency: `highcharts >= 11`. The tested versions are 11.4.9, 12.6.2 and 13.1.1 (see [Compatibility matrix](#compatibility-matrix)). On Highcharts 11 the CommonJS module files are factories: call them with the namespace (`import Exporting from 'highcharts/modules/exporting'; Exporting(Highcharts);`) instead of relying on a side-effect import.
+- Peer dependencies, both optional: install the one for the charts you export. The library itself imports neither at runtime; your application imports it and passes the chart or options in.
+  - `highcharts >= 11` for the Highcharts API (`highcharts-editable-excel`, `/internals`, `/augment`). It is optional so that Chart.js-only projects do not get Highcharts installed, which also means npm and pnpm no longer add it or warn when it is missing: if you export Highcharts charts, install `highcharts` yourself (`npm install highcharts highcharts-editable-excel`).
+  - `chart.js >= 4` only for the `highcharts-editable-excel/chartjs` subpath; see [docs/chartjs.md](docs/chartjs.md).
+- The tested Highcharts versions are 11.4.9, 12.6.2 and 13.1.1 (see [Compatibility matrix](#compatibility-matrix)). On Highcharts 11 the CommonJS module files are factories: call them with the namespace (`import Exporting from 'highcharts/modules/exporting'; Exporting(Highcharts);`) instead of relying on a side-effect import.
 - The context-menu integration needs the Highcharts **exporting** module (`highcharts/modules/exporting`). The programmatic API does not need it, except for the optional reference image.
 - The `export-data` module is **not** required.
 - The package ships ESM (`dist/index.js`, for `import` and bundlers) and CommonJS (`dist/index.cjs`, for `require`) builds with matching type declarations, and has no side effects on import. It bundles [fflate](https://github.com/101arrowz/fflate) (MIT); see `THIRD_PARTY_LICENSES.md`.
@@ -826,7 +829,9 @@ pnpm bench         # export timing benchmark (sets BENCH=1; prints a table, writ
 pnpm pack-check    # build (skip with --no-build when dist/ exists), pack, run publint + attw on the tarball,
                    # install it (with highcharts) in a temp project, check every src/index.ts and src/internals.ts
                    # export from ESM and CJS, that the main entry does not export experimental names, that
-                   # /augment typechecks exporting.editableExcel, and that Highcharts is not bundled
+                   # /augment typechecks exporting.editableExcel, and that Highcharts is not bundled; then
+                   # installs it with chart.js only and checks that highcharts is not installed and that
+                   # /chartjs exports a workbook (ESM and CJS) and typechecks
 pnpm examples:typecheck  # tsc -p examples/tsconfig.json (examples against src/)
 pnpm validate:xsd  # XSD-validate tests/output/{export/v13,writer}/*.xlsx (run pnpm test first; needs OOXML_SCHEMA_DIR + lxml)
 pnpm validate:openxml  # Open XML SDK validation of the same workbooks (run pnpm test first; needs the .NET 8 SDK)
