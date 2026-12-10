@@ -14,7 +14,10 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Pinned: tests/baselines/render was rendered on Ubuntu 24.04 with its apt LibreOffice (24.2).
+    # ubuntu-latest moved to 26.04 (LibreOffice 26.2), whose text and bar-edge rasterization
+    # differs by ~0.6% of the pixels. Move the runner and the baselines together.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
