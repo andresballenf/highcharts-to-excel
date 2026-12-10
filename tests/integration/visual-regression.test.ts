@@ -6,7 +6,7 @@
  * `soffice --headless`, rasterized at 60 dpi (first page) by `pdftoppm`, cropped to the bounding
  * box of the non-white pixels (the drawn chart; this also makes the comparison independent of the
  * locale's default page size), and compared with `tests/baselines/render/<name>.png` by pixelmatch
- * (threshold 0.1, at most 1.5% of the pixels may differ). On a mismatch the actual image and a diff
+ * (threshold 0.1, at most 0.5% of the pixels may differ). On a mismatch the actual image and a diff
  * are written to `tests/output/visual/<name>.actual.png` / `<name>.diff.png`.
  *
  * Baselines: `UPDATE_BASELINES=1 pnpm test:visual` writes missing baselines and rewrites the ones
