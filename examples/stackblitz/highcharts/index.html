@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>highcharts-editable-excel: Highcharts example</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem auto;
+        max-width: 960px;
+        padding: 0 1rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+      }
+      #status {
+        margin-left: 0.75rem;
+        color: #555;
+      }
+      #fallback {
+        border: 1px solid #d0a000;
+        background: #fff8e0;
+        padding: 0.75rem 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Highcharts → editable Excel chart</h1>
+    <p>
+      Download the chart below as an <code>.xlsx</code> workbook holding a native Excel chart linked to a
+      <code>Data</code> sheet. Use the button, or the chart's ☰ menu → “Download editable Excel chart”.
+    </p>
+    <p>
+      <button type="button" id="download" disabled>Download editable Excel chart</button>
+      <span id="status" aria-live="polite"></span>
+    </p>
+    <p id="fallback">
+      The chart has not loaded. This page is a Vite project and its script needs the dev server: run
+      <code>npm install</code> and <code>npm run dev</code> in this folder (or open the folder in StackBlitz) instead
+      of opening <code>index.html</code> directly.
+    </p>
+    <div id="chart"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

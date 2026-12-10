@@ -5,7 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/andresballenf)
 
-Export live Highcharts charts to `.xlsx` workbooks that contain a **native, editable Excel chart** linked to worksheet cells.
+Export live Highcharts and Chart.js 4 charts to `.xlsx` workbooks that contain a **native, editable Excel chart** linked to worksheet cells.
+
+**[Live demo](https://andresballenf.github.io/highcharts-to-excel/)** · Open in StackBlitz: **[Highcharts](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/highcharts)** · **[Chart.js](https://stackblitz.com/github/andresballenf/highcharts-to-excel/tree/main/examples/stackblitz/chartjs)**
 
 ## See it in action
 
@@ -536,7 +538,7 @@ Per-option detail (option path, outcome, diagnostic) is in [docs/compatibility.m
 
 ### Tested versions and environments
 
-- **Highcharts 11.4.9, 12.6.2 and 13.1.1.** The extraction, menu-install, export-fixture and compatibility-matrix suites run once per version (`*.v11.test.ts` / `*.v12.test.ts` / `*.v13.test.ts`); tested against 11.4.9. The other suites that use Highcharts run on 13.1.1. Other versions within the `>= 11` peer range are untested.
+- **Highcharts 11.4.9, 12.6.2 and 13.1.1.** The extraction, menu-install, export-fixture and compatibility-matrix suites run once per version (`*.v11.test.ts` / `*.v12.test.ts` / `*.v13.test.ts`). The other suites that use Highcharts run on 13.1.1. Other versions within the `>= 11` peer range are untested.
 - **Node 22 and 24 + jsdom** (vitest; CI runs both). The `.xlsx` packages are inspected structurally, and the writer output round-trips through `@office-kit/xlsx`'s strict chart parser.
 - **Chromium** via Playwright (demo end-to-end tests).
 - **LibreOffice** headless render to PDF as a smoke check, when `soffice` is on the PATH (CI installs it and sets `REQUIRE_RENDER=1`, so a missing toolchain fails there instead of skipping).
@@ -768,7 +770,7 @@ return loggingWriter.write({ properties: { title: 'Manual' }, sheets: translatio
 ## Security and privacy
 
 - **Local only.** The workbook is generated in memory, and downloads use a temporary `blob:` URL that is revoked afterwards. No data leaves the page or process.
-- **No formula injection.** Every text cell is written as an inline string (`t="inlineStr"`), never as a formula. A category such as `=SUM(A1)` or `@cmd` stays literal text, and the first such value is reported as `FORMULA_LIKE_TEXT_ESCAPED` (info). Worksheet cells contain no formulas at all. Only the chart part has series references (`c:f`) to the data sheet.
+- **No formula injection.** Every text cell is written as an inline string (`t="inlineStr"`), never as a formula. A category such as `=SUM(A1)` or `@cmd` stays literal text, and the first such value is reported as `FORMULA_LIKE_TEXT_ESCAPED` (info). The only formulas in worksheet cells are the numeric helper columns the library generates itself for range series (`=High−Low`, and `MAX`/`MIN` for ranges crossing zero); text from the chart never becomes a formula. The chart part has series references (`c:f`) to the data sheet.
 - **No macros, no external links.** The package contains only workbook, worksheet, styles, theme, drawing, chart, PNG (reference image only) and document-property parts.
 - **XML safety.** All text and attributes are XML-escaped. Characters not allowed in XML 1.0 are stripped. Cell text is cut at Excel's 32,767-character limit.
 - **Excel limits.**
@@ -814,7 +816,7 @@ pnpm typecheck     # tsc on src, tests, e2e, demo (incl. demo/vite.config.ts), s
 pnpm lint          # biome check . (lint rules + formatting; biome.json)
 pnpm lint:fix      # biome check --write . (safe fixes + formatting)
 pnpm format        # biome format --write .
-pnpm build         # tsup → dist/{index,internals,augment}.js (ESM) + .cjs (CJS) + .d.ts/.d.cts
+pnpm build         # tsup → dist/{index,internals,augment,chartjs}.js (ESM) + .cjs (CJS) + .d.ts/.d.cts
 pnpm test          # vitest (jsdom): unit + integration, writes tests/output/**
 pnpm coverage      # same suite with v8 coverage; fails below lines 90 / functions 92 / branches 78 / statements 87
 pnpm test:e2e      # Playwright against the Vite demo (set PW_CHROMIUM_EXECUTABLE to use a preinstalled Chromium)
@@ -840,8 +842,9 @@ pnpm release       # pnpm check, then changeset publish (publishes to npm and ta
 - **Open XML SDK validation.** `tools/ooxml-validator` is a .NET 8 console tool on `DocumentFormat.OpenXml` 3.x that runs `OpenXmlValidator` (Office 2016) on each workbook and prints `file: part: path: description`; it exits 1 on any error. `pnpm validate:openxml` runs it on `tests/output/{export/v13,writer}/*.xlsx`; the CI job `openxml-validate` also covers `examples/workbooks/*.xlsx`. See `tools/ooxml-validator/README.md`. Valid for the SDK is still not proof that Excel opens the file.
 - **OOXML schema validation (optional).** `scripts/validate-ooxml.py` validates every XML part of the given workbooks against the ECMA-376 schemas with Python `lxml`. The schemas are not shipped: download ECMA-376 Part 1/4 schemas from ecma-international.org and set `OOXML_SCHEMA_DIR` to a folder with `ISO-IEC29500-4_2016/*.xsd` and `ecma/fouth-edition/opc-*.xsd`. Exit codes: 0 valid, 1 schema errors (printed with file, part and line; only the known `xml:space` on `<t>` false positive is ignored), 2 missing schemas/lxml. `writer-render.test.ts` runs it on the writer fixtures when both are available and skips with a printed reason otherwise (also under `REQUIRE_RENDER=1`). Schema-valid is still not proof that Excel opens the file.
 - **Benchmark.** `tests/integration/bench.test.ts` only runs when `BENCH=1` (`pnpm bench` sets it).
-- **Publishing.** Releases use [Changesets](https://github.com/changesets/changesets) (`.changeset/config.json`: public access, base branch `main`). Every pull request that changes the package adds a changeset with `pnpm changeset`; `pnpm run version` turns the pending changesets into the version bump and the `CHANGELOG.md` section, and `pnpm release` runs `pnpm check` and `changeset publish`. `prepublishOnly` runs `pnpm check && pnpm pack-check`. Pushing a `v*` tag runs `.github/workflows/release.yml`: install, `pnpm check`, `pnpm pack-check`, then `pnpm publish --provenance --access public` with the `NPM_TOKEN` secret. `publishConfig` sets public access and provenance. See [CHANGELOG.md](CHANGELOG.md).
+- **Publishing.** Releases use [Changesets](https://github.com/changesets/changesets) (`.changeset/config.json`: public access, base branch `main`). Every pull request that changes the package adds a changeset with `pnpm changeset`; `pnpm run version` turns the pending changesets into the version bump and the `CHANGELOG.md` section, and `pnpm release` runs `pnpm check` and `changeset publish`. `prepublishOnly` runs `pnpm check && pnpm pack-check`. `.github/workflows/release.yml` runs on every push to `main`: while changesets are pending it opens or refreshes a `chore: release` pull request, and merging that pull request publishes to npm through trusted publishing (OIDC, no token stored in the repository) and creates the tag and the GitHub release. `publishConfig` sets public access and provenance. See [CHANGELOG.md](CHANGELOG.md).
 - **CI** (`.github/workflows/ci.yml`) runs on Node 22 and 24: typecheck, build, examples typecheck, demo build, coverage with thresholds and `REQUIRE_RENDER=1`, the visual regression (uploading `tests/output/visual/**` on failure), e2e and pack-check; a separate `openxml-validate` job generates the workbooks and runs the Open XML SDK validator, and uploads the generated workbooks, renders and e2e output.
+- **Demo on GitHub Pages** (`.github/workflows/pages.yml`) builds the demo on pushes to `main` that touch `demo/`, `src/` or the dependencies, with `DEMO_BASE=/highcharts-to-excel/` (the Vite `base`; unset, it is `/`), and deploys `dist-demo/` to the live demo URL.
 - `.npmrc` sets `engine-strict=true`, so installs fail on Node < 22.
 
 Repository layout:

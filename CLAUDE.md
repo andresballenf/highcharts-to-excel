@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 pnpm typecheck                         # tsc over src, tests, e2e, demo/src, demo/vite.config.ts, scripts
 pnpm lint                              # biome check . (lint + format check); pnpm lint:fix / pnpm format write
-pnpm build                             # tsup → dist/{index,internals,augment}.js (ESM, shared chunk) + .cjs (CJS), Highcharts external, fflate bundled
+pnpm build                             # tsup → dist/{index,internals,augment,chartjs}.js (ESM, shared chunk) + .cjs (CJS), Highcharts external, fflate bundled
 pnpm test                              # vitest run (jsdom); writes tests/output/** (gitignored)
 npx vitest run tests/unit/colors.test.ts   # single test file (add -t "name" for one test)
 pnpm test:e2e                          # Playwright vs the Vite demo on :4173
