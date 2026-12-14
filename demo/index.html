@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>highcharts-editable-excel demo</title>
+    <meta
+      name="description"
+      content="Live demo of highcharts-editable-excel: export Highcharts and Chart.js charts to .xlsx workbooks with a native, editable Excel chart linked to the cells."
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/styles.css" />
     <!--
@@ -34,19 +38,69 @@
   <body>
     <header class="page-header">
       <div>
-        <h1>highcharts-editable-excel demo</h1>
+        <h1>highcharts-editable-excel</h1>
         <p class="lede">
-          Every chart below can be downloaded as an <strong>.xlsx</strong> workbook holding a native,
-          editable Excel chart linked to a data sheet. Use the chart's ☰ menu
-          (“Download editable Excel chart”), the <em>Export to Excel</em> button, or
-          <em>Analyze</em> to preview what will be approximated.
+          A JavaScript library that exports Highcharts and Chart.js charts to
+          <strong>.xlsx</strong> workbooks holding a native Excel chart linked to the cells, so
+          the chart can still be edited after the download. It runs entirely in the browser or in
+          Node.
         </p>
+        <nav class="links" aria-label="Project links">
+          <a href="https://github.com/andresballenf/highcharts-to-excel">GitHub</a>
+          <a href="https://www.npmjs.com/package/highcharts-editable-excel">npm</a>
+          <a href="https://github.com/andresballenf/highcharts-to-excel#readme">Documentation</a>
+          <a href="https://github.com/andresballenf/highcharts-to-excel/blob/main/docs/compatibility.md">Supported chart types</a>
+          <a href="https://andresballenf.github.io/highcharts-to-excel/examples/chartjs/">Chart.js example</a>
+        </nav>
       </div>
       <div class="header-actions">
         <button type="button" class="primary" data-testid="export-all">Export all charts to one workbook</button>
         <span class="status" data-testid="export-all-status" aria-live="polite"></span>
       </div>
     </header>
+    <section class="about" aria-label="About the library">
+      <div class="card">
+        <h2>What you get</h2>
+        <p>
+          Highcharts' own exports give you the data (CSV, XLS) or a picture (PNG, SVG, PDF). This
+          library writes a workbook with a <code>Data</code> sheet and a <code>Chart</code> sheet.
+          The chart's series reference the data cells, so changing a value redraws the chart, and
+          you can change its type, colors and axes with Excel's own tools.
+        </p>
+        <p class="note">
+          CI checks the workbooks with the Open XML SDK validator and LibreOffice renders. They
+          have not been through a full manual pass in Microsoft Excel; the checklist is in
+          <a href="https://github.com/andresballenf/highcharts-to-excel/blob/main/docs/manual-qa.md">docs/manual-qa.md</a>.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Try it on this page</h2>
+        <ol>
+          <li>
+            Pick a chart below and press <em>Export to Excel</em>, or open the chart's ☰ menu and
+            choose “Download editable Excel chart”.
+          </li>
+          <li>Open the downloaded file in your spreadsheet app.</li>
+          <li>Change a number on the <code>Data</code> sheet and look at the <code>Chart</code> sheet.</li>
+        </ol>
+        <p class="note">
+          <em>Analyze</em> lists what the export will approximate or leave out before you download.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Use it in your app</h2>
+        <pre class="snippet"><code>npm install highcharts highcharts-editable-excel</code></pre>
+        <pre class="snippet"><code>import Highcharts from 'highcharts';
+import 'highcharts/modules/exporting';
+import { installHighchartsExcelExport } from 'highcharts-editable-excel';
+
+installHighchartsExcelExport(Highcharts);</code></pre>
+        <p class="note">
+          This adds the download item to every chart's menu. For Chart.js 4, call
+          <code>exportChartJsToXlsx(chart)</code> from <code>highcharts-editable-excel/chartjs</code>.
+        </p>
+      </div>
+    </section>
     <main id="gallery" class="gallery" aria-label="Chart gallery"></main>
     <script type="module" src="/src/main.ts"></script>
   </body>
